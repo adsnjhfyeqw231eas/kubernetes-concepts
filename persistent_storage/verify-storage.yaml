@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: verify-storage
+spec:
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: ebs-pvc
+  containers:
+    - name: verifier
+      image: busybox
+      command: ["/bin/sh", "-c", "while true; do ls -l /data; cat /data/file.txt || true; echo '---'; sleep 5; done"]
+      volumeMounts:
+        - name: data
+          mountPath: /data  # k8s automatically creates pv, so we did not need to create pv to make pvc data stored even after deleting pod
